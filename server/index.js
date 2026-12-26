@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 
-const VERSION = '0.4.0';
+const VERSION = '0.4.2';
 const BRIDGE = path.join(os.homedir(), 'Library', 'Application Support', 'plugr', 'claude-connector.json');
 
 const RO = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
@@ -71,13 +71,13 @@ const TOOLS = [
   {
     name: 'list_plugins',
     title: 'List and rank plugins',
-    description: 'The whole library as products (all formats of a plugin merged), filtered and ranked. Use this for "what do I use most", "which synths have I never used", "everything tagged X", "my favorites". Each row has category, subcategory, formats, tags, favorite, how many scanned projects use it and when it was last used. Filters: category (Instrument, Effect, MIDI, Application), subcategory (Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect…), developer, tag, favorite, format, search, usage ("used" or "unused"), since (ISO date: count only projects modified after it, for recent habits). sortBy: projects (default), recent, name, size.',
+    description: 'The whole library as products (all formats of a plugin merged), filtered and ranked. Use this for "what do I use most", "which synths have I never used", "everything tagged X", "my favorites". Each row has category, subcategory, formats, tags, favorite, how many scanned projects use it and when it was last used. Filters: category (Instrument, Effect, MIDI, Application), subcategory (Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect…), developer, tag, favorite, format, search, usage ("used" or "unused"), since (ISO date: count only projects modified after it, for recent habits), uncategorized (true: only plugins with no category or no subcategory, the ones to categorize with set_plugin_info). sortBy: projects (default), recent, name, size.',
     inputSchema: { type: 'object', properties: {
       category: { type: 'string' }, subcategory: { type: 'string' }, developer: { type: 'string' }, tag: { type: 'string' },
       favorite: { type: 'boolean' }, format: { type: 'string' }, search: { type: 'string' },
       usage: { type: 'string', enum: ['used', 'unused'] }, since: { type: 'string', description: 'ISO date, e.g. 2025-01-01' },
       sortBy: { type: 'string', enum: ['projects', 'recent', 'name', 'size'] }, limit: { type: 'integer', minimum: 1, maximum: 1000 },
-      includeHidden: { type: 'boolean' },
+      includeHidden: { type: 'boolean' }, uncategorized: { type: 'boolean' },
     } },
   },
   {
@@ -160,8 +160,8 @@ const ACTIONS = [
       plugins: PLUGINS,
       favorite: { type: 'boolean' },
       hidden: { type: 'boolean' },
-      category: { type: 'string', description: 'Instrument, Effect, MIDI or Application' },
-      subcategory: { type: 'string', description: 'e.g. Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect' },
+      category: { type: 'string', description: 'Instrument, Effect, MIDI or Application. Other values are refused.' },
+      subcategory: { type: 'string', description: 'Instrument: Synth, Sampler, Drums, Keys, Bass, Guitar, Orchestral, Generator. Effect: EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect. Application: DAW, Application. MIDI has none. Other values are refused.' },
       addTags: { type: 'array', items: { type: 'string' }, description: 'Tags to add, keeping existing ones' },
       removeTags: { type: 'array', items: { type: 'string' } },
       tags: { type: 'array', items: { type: 'string' }, description: 'Replaces ALL of the plugin\'s tags. Prefer addTags.' },
@@ -188,8 +188,15 @@ const ACTIONS = [
   {
     name: 'open_update_app',
     title: 'Open an update app',
-    description: 'Open a vendor update app (Native Access, Softube Central, Arturia Software Center, …) on this Mac so its updates can be installed.',
+    description: 'Open a vendor update app (Native Access, Softube Central, Arturia Software Center, …) on this Mac so its updates can be installed there, by you if you can control this Mac, otherwise by the user.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+    annotations: ACT({}),
+  },
+  {
+    name: 'open_plugin',
+    title: 'Open a plugin',
+    description: 'Open a plugin\'s real window on this Mac without a DAW, so the user can try it, sign in or activate it. Effects get a drum loop to play through them, instruments a small keyboard. Needs the Audio Unit or VST3 version. Waves plugins work by name ("CLA-2A").',
+    inputSchema: { type: 'object', properties: { plugin: { type: 'string' } }, required: ['plugin'] },
     annotations: ACT({}),
   },
   {
@@ -255,7 +262,7 @@ async function handle(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'plugr', title: 'Plugr', version: VERSION },
-        instructions: 'Plugr knows every plugin and music app on this Mac, which are out of date, which update app installs each update, and which DAW projects use what. Read tools never change anything. Action tools change only Plugr\'s own records (update status, ignore flags, favorites, tags, notes, project tags/status/rating) or open an app, page or Finder window; none deletes, moves or installs a file. get_summary counts installed files (VST3/AU/AAX each count); list_plugins and usage_by_type count products. For questions across the whole library (rankings, types, unused plugins) use list_plugins / usage_by_type rather than looking plugins up one by one. Project usage covers third-party plugins only, not DAW built-in devices. Updates are installed in the vendor update apps, one app at a time (macOS installs packages serially): open_update_app, let the user install, then rescan_plugins with that updateApp to confirm. Ask before ignoring updates or hiding plugins on the user\'s behalf.',
+        instructions: 'Plugr knows every plugin and music app on this Mac, which are out of date, which update app installs each update, and which DAW projects use what. Read tools never change anything. Action tools change only Plugr\'s own records (update status, ignore flags, favorites, tags, notes, project tags/status/rating) or open an app, plugin window, page or Finder window; none deletes, moves or installs a file. get_summary counts installed files (VST3/AU/AAX each count); list_plugins and usage_by_type count products. For questions across the whole library (rankings, types, unused plugins) use list_plugins / usage_by_type rather than looking plugins up one by one. Project usage covers third-party plugins only, not DAW built-in devices. Updates are installed in the vendor update apps, one app at a time (macOS installs packages serially): open_update_app, install, then rescan_plugins with that updateApp to confirm. Plugr\'s tools don\'t install, but if you can control this Mac (computer use) and the user asked you to update plugins, do the installing yourself: click through the update app, or for an update with no update app, get the installer from its downloadPage and nowhere else. Without computer control, open the app or page and let the user install. Install free updates only; ask before a paid major upgrade. Never type passwords: when macOS or a developer\'s app wants a password or sign-in, stop and ask the user to do it. Say an update worked only once the rescan shows the new version. Ask before ignoring updates or hiding plugins on the user\'s behalf.',
       } });
     }
     if (method === 'ping') return send({ jsonrpc: '2.0', id, result: {} });

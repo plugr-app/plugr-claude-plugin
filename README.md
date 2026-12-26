@@ -2,11 +2,11 @@
 
 Ask Claude about every plugin and music app on your Mac. This plugin connects Claude to [Plugr](https://plugr.co), the plugin manager for music producers, so Claude can answer questions from your real library instead of guessing: which plugins are out of date and which update app installs them, which plugins your Ableton, Logic and FL Studio projects actually use, what you can clean up, and what's missing.
 
-Claude can also do the busywork: rescan plugins after you update them, check for updates, ignore paid upgrades you don't want, mark favorites, tag and categorize plugins, and give projects tags, statuses and ratings. It never deletes, moves or installs anything.
+Claude can also do the busywork: rescan plugins after you update them, check for updates, ignore paid upgrades you don't want, mark favorites, tag and categorize plugins, and give projects tags, statuses and ratings. With computer use turned on, Claude can also open your update apps and click through the installers when you ask. Plugr itself never deletes, moves, or installs anything.
 
 ## Requirements
 
-- macOS 12 or later with the [Plugr app](https://plugr.co/download.html) installed and open.
+- macOS 13 or later with the [Plugr app](https://plugr.co/download.html) installed and open.
 - Plugr's Claude connector needs an active Plugr license or trial. The free 14-day trial includes it.
 - Node.js on your Mac (Claude Code includes it).
 
@@ -26,7 +26,7 @@ The connector talks only to the Plugr app running on the same Mac, over a local 
 
 Read only: `get_summary`, `list_updates`, `list_update_apps`, `get_plugin`, `explain_status`, `find_cleanup`, `list_plugins`, `project_usage`, `usage_by_type`, `list_projects`, `get_project`, `missing_plugins`.
 
-Change Plugr's own data or open something (never files on disk): `rescan_plugins`, `check_updates`, `scan_library`, `ignore_update`, `set_plugin_info`, `set_project_info`, `open_update_app`, `open_page`, `reveal_in_finder`, `show_in_plugr`.
+Change Plugr's own data or open something (never files on disk): `rescan_plugins`, `check_updates`, `scan_library`, `ignore_update`, `set_plugin_info`, `set_project_info`, `open_plugin`, `open_update_app`, `open_page`, `reveal_in_finder`, `show_in_plugr`.
 
 ## Privacy Policy
 
