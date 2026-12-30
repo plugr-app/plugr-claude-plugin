@@ -1,7 +1,7 @@
 {
   "name": "plugr",
   "displayName": "Plugr",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Ask Claude about every plugin and music app on your Mac: what's out of date and which update app installs it, what your DAW projects actually use, what you can clean up. Claude can also rescan after you update, ignore paid upgrades, and tag and organize plugins and projects. Requires the Plugr app for macOS.",
   "author": {
     "name": "Plugr",

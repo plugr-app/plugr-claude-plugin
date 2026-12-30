@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 
-const VERSION = '0.4.2';
+const VERSION = '0.4.3';
 const BRIDGE = path.join(os.homedir(), 'Library', 'Application Support', 'plugr', 'claude-connector.json');
 
 const RO = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
@@ -148,8 +148,8 @@ const ACTIONS = [
   {
     name: 'ignore_update',
     title: 'Ignore an update',
-    description: 'Silence an update in Plugr. mode "this-version" ignores the current latest version only (comes back when a newer one ships), "major-upgrades" ignores paid major upgrades but keeps free updates within the installed major, "all" ignores every update for the plugin, "stop" un-ignores. Ask the user before ignoring on their behalf.',
-    inputSchema: { type: 'object', properties: { plugins: PLUGINS, mode: { type: 'string', enum: ['this-version', 'major-upgrades', 'all', 'stop'] } }, required: ['plugins'] },
+    description: 'Silence an update in Plugr. mode "this-version" ignores the current latest version only (comes back when a newer one ships), "for-days" silences the plugin\'s updates for `days` days, 14 unless given (good when its update app doesn\'t offer the new version yet), "major-upgrades" ignores paid major upgrades but keeps free updates within the installed major, "all" ignores every update for the plugin, "stop" un-ignores. Ask the user before ignoring on their behalf.',
+    inputSchema: { type: 'object', properties: { plugins: PLUGINS, mode: { type: 'string', enum: ['this-version', 'for-days', 'major-upgrades', 'all', 'stop'] }, days: { type: 'integer', minimum: 1, maximum: 999 } }, required: ['plugins'] },
     annotations: ACT({ idempotentHint: true }),
   },
   {
